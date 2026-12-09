@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "red-neuronal",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html",
+        "height": "tall",
+        "styles": {
+          "backgroundColor": "#000000FF",
+          "backgroundColorDark": "#000000FF"
+        }
+      },
+      "lab": {
+        "entry": "index.html",
+        "styles": {
+          "backgroundColor": "#000000FF",
+          "backgroundColorDark": "#000000FF"
+        }
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Crear post del laboratorio de redes neuronales",
+        "description": "Publica con la cuenta de la app un post con el simulador",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/crear"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/install"
+  },
+  "scripts": {
+    "build": "npm run build"
+  },
+  "dev": {
+    "subreddit": "red_neuronal_dev"
+  },
+  "sourceIgnores": [
+    "capturas/",
+    ".claude/"
+  ],
+  "marketingAssets": {
+    "icon": "assets/icon.png"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "CAMBIA-ESTE-NOMBRE",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": { "entry": "index.html", "height": "tall", "styles": { "backgroundColor": "#000000FF", "backgroundColorDark": "#000000FF" } }
+    }
+  },
+  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "permissions": { "redis": true, "reddit": { "enable": true } },
+  "menu": {
+    "items": [
+      { "label": "Crear post de mi app", "description": "Publica un post con la app", "forUserType": "moderator", "location": "subreddit", "endpoint": "/internal/menu/crear" }
+    ]
+  },
+  "scripts": { "build": "npm run build" }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "red-neuronal",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive neural-network lab for Reddit posts: build and train a small network live on mobile, with a daily challenge and community ranking. Made for r/InteligenciArtificial.",
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
+    "build": "node scripts/build.ts",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.4",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "devvit": "0.15.4",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0"
+  },
+  "license": "BSD-3-Clause"
+}

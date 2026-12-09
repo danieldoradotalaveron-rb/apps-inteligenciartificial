@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "customConditions": [
+      "browser"
+    ],
+    "types": []
+  },
+  "include": [
+    "src/client",
+    "src/core"
+  ],
+  "exclude": []
+}

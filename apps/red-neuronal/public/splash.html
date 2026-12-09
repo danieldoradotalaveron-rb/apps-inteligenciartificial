@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Red neuronal</title>
+<link rel="preload" href="fonts/plexmono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="style.css" />
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  .splash { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px 16px; }
+  .splash canvas { flex: 1 1 auto; min-height: 0; }
+  .splash .t { text-align: center; }
+  .splash .t .k { letter-spacing: 0.32em; font-size: 10.5px; text-transform: uppercase; }
+  .splash .t p { margin: 6px auto 0; max-width: 34ch; font-size: 12.5px; color: rgba(236, 235, 227, 0.78); }
+  .open { margin-top: 6px; padding: 13px 22px; border: 1px solid var(--cyan); color: var(--ink); border-radius: 26px; font-size: 13px; letter-spacing: 0.04em; position: relative; }
+  .open::after { content: ''; position: absolute; inset: -5px; border-radius: 30px; border: 1px dashed rgba(120, 184, 199, 0.35); }
+  .open:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <div class="t"><span class="k">red neuronal · laboratorio</span></div>
+  <canvas id="sc"></canvas>
+  <div class="t">
+    <p id="caption">Una red de verdad aprendiendo ahora mismo en tu móvil. Elige los datos, las capas y las neuronas, y mira cómo dobla el espacio.</p>
+    <button class="open" id="open">abrir el laboratorio</button>
+  </div>
+</div>
+<script type="module" src="splash.js"></script>
+</body>
+</html>

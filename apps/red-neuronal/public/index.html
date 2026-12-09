@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Red neuronal · laboratorio</title>
+<link rel="preload" href="fonts/plexmono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main id="lab">
+  <header class="readout">
+    <div class="epoch">
+      <span class="k">época</span>
+      <span class="v" id="epoch">000 000</span>
+    </div>
+    <div class="losses">
+      <span class="k">pérdida</span>
+      <div class="row"><span class="k">entreno</span><span class="v" id="lossTrain">—</span></div>
+      <div class="row test"><span class="k">prueba</span><span class="v" id="lossTest">—</span></div>
+    </div>
+    <button class="explain-toggle" id="explainToggle" aria-pressed="false" aria-label="Modo explicación"><span>?</span></button>
+  </header>
+
+  <p class="why" data-why>Cada punto es un ejemplo con su respuesta: cian o ámbar. El fondo es lo que la red cree en cada sitio, y la línea blanca, dónde cambia de opinión. Entrenar es mover esa línea hasta que deje cada color en su lado.</p>
+
+  <section class="stage" id="stage">
+    <canvas id="field"></canvas>
+    <div class="focus-chip" id="focusChip" hidden>
+      <span id="focusLabel"></span>
+      <button id="focusBack">volver a la salida</button>
+    </div>
+    <div class="draw-bar" id="drawBar" hidden>
+      <span class="k">toca para poner puntos</span>
+      <button class="dot-pick on" data-class="1"><i class="dot c1"></i>cian</button>
+      <button class="dot-pick" data-class="0"><i class="dot c0"></i>ámbar</button>
+      <button id="drawClear">borrar</button>
+    </div>
+  </section>
+
+  <section class="transport">
+    <button class="tbtn" id="btnReset" aria-label="Reiniciar">
+      <svg viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" /><path d="M5 4.5v3.6h3.6" /></svg>
+      <span>reiniciar</span>
+    </button>
+    <button class="tbtn play" id="btnPlay" aria-label="Entrenar">
+      <canvas id="playRing"></canvas>
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 6.2v11.6L18 12z" /></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M8.5 6.5v11M15.5 6.5v11" /></svg>
+    </button>
+    <button class="tbtn" id="btnStep" aria-label="Un paso">
+      <svg viewBox="0 0 24 24"><path d="M6.5 6.8v10.4L14 12z" /><path d="M17.5 6.5v11" /></svg>
+      <span>un paso</span>
+    </button>
+    <button class="tbtn speed" id="btnSpeed" aria-label="Velocidad"><b id="speedLabel">×1</b><span>ritmo</span></button>
+  </section>
+
+  <section class="chart">
+    <canvas id="loss"></canvas>
+    <p class="why" data-why>La pérdida mide cuánto se equivoca. La de entreno sale de los puntos que la red estudia; la de prueba, de puntos que no ha visto nunca. Si la de prueba sube mientras la otra baja, se está aprendiendo los ejemplos de memoria.</p>
+  </section>
+
+  <section class="net">
+    <div class="net-head">
+      <span class="k">capas ocultas</span>
+      <button class="mini" id="layerMinus" aria-label="Quitar capa">−</button>
+      <b id="layerCount">2</b>
+      <button class="mini" id="layerPlus" aria-label="Añadir capa">+</button>
+      <span class="k right" id="netSummary"></span>
+    </div>
+    <div class="col-ctrls" id="colCtrls"></div>
+    <canvas id="net"></canvas>
+    <p class="why" data-why>Cada círculo es una neurona y dentro ves lo que ve. Las de la primera capa solo saben trazar una recta y decir a qué lado cae cada punto; las siguientes combinan esas rectas, y juntas doblan el espacio. Toca una para verla en grande. Las líneas son los pesos: cian suma, ámbar resta, y cuanto más gruesa, más cuenta.</p>
+  </section>
+
+  <section class="panel">
+    <h2><span>datos</span></h2>
+    <div class="datasets" id="datasets"></div>
+    <div class="slider">
+      <label for="noise"><span class="k">ruido</span><b id="noiseVal">0 %</b></label>
+      <input type="range" id="noise" min="0" max="50" step="5" value="0" />
+    </div>
+    <div class="slider">
+      <label for="ratio"><span class="k">para entrenar</span><b id="ratioVal">50 %</b></label>
+      <input type="range" id="ratio" min="10" max="90" step="10" value="50" />
+    </div>
+    <div class="row-btns">
+      <button class="pill" id="regen">otros puntos</button>
+      <button class="pill" id="showTest" aria-pressed="false">ver los de prueba</button>
+    </div>
+    <p class="why" data-why>El ruido mueve los puntos de su sitio, como pasa con datos reales. Los que no se usan para entrenar se guardan para el examen: así se sabe si la red ha entendido el dibujo o solo se lo sabe de memoria.</p>
+  </section>
+
+  <section class="panel">
+    <h2><span>entradas</span></h2>
+    <div class="chips" id="features"></div>
+    <p class="why" data-why>Es lo que la red sabe de cada punto. Con x₁ y x₂ solo sabe dónde está. Si le das x₁² o sin x₁, le regalas curvas ya hechas y necesita menos neuronas.</p>
+  </section>
+
+  <section class="panel">
+    <h2><span>activación</span></h2>
+    <div class="seg" id="activation"></div>
+    <p class="why" data-why>Es cómo responde cada neurona a lo que le llega. Con la lineal, por muchas capas que pongas, la red solo sabe trazar rectas. Las otras doblan la respuesta y por eso pueden dibujar curvas.</p>
+  </section>
+
+  <section class="panel">
+    <h2><span>aprendizaje</span></h2>
+    <div class="stepper" data-key="lr"><span class="k">tasa de aprendizaje</span><button class="mini" data-d="-1">‹</button><b></b><button class="mini" data-d="1">›</button></div>
+    <p class="why" data-why>El tamaño de cada corrección. Muy pequeña y tarda una eternidad; muy grande y se pasa de largo, a veces hasta romperse.</p>
+    <div class="stepper" data-key="batch"><span class="k">tamaño de lote</span><button class="mini" data-d="-1">‹</button><b></b><button class="mini" data-d="1">›</button></div>
+    <p class="why" data-why>Cuántos ejemplos mira antes de corregirse. Pocos: pasos rápidos y nerviosos. Muchos: pasos más lentos y seguros.</p>
+    <div class="seg small" id="reg"></div>
+    <div class="stepper" data-key="regRate"><span class="k">fuerza</span><button class="mini" data-d="-1">‹</button><b></b><button class="mini" data-d="1">›</button></div>
+    <p class="why" data-why>La regularización castiga los pesos grandes para que la red no se complique de más. L1 deja muchos en cero (verás líneas que desaparecen); L2 los encoge a todos un poco.</p>
+  </section>
+
+  <section class="panel reto" id="reto">
+    <h2><span>reto del día</span><i id="retoDate"></i></h2>
+    <div class="reto-body">
+      <svg class="reto-glyph" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="14" /><circle cx="32" cy="32" r="4" />
+        <path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.6 5.6M44.8 44.8l5.6 5.6M13.6 50.4l5.6-5.6M44.8 19.2l5.6-5.6" />
+      </svg>
+      <div>
+        <h3 id="retoTitle">—</h3>
+        <p id="retoText"></p>
+        <p class="k">gana quien lo consiga con menos neuronas ocultas; si empatan, en menos épocas</p>
+      </div>
+    </div>
+    <div class="row-btns">
+      <button class="pill accent" id="retoStart">jugar el reto</button>
+      <button class="pill" id="retoLeave" hidden>salir del reto</button>
+    </div>
+    <p class="reto-status" id="retoStatus"></p>
+    <ol class="board" id="board"></ol>
+  </section>
+
+  <p class="colophon">Todo el cálculo pasa en tu dispositivo, en TypeScript y sin librerías. Idea de TensorFlow Playground, rehecha en español para r/InteligenciArtificial.</p>
+</main>
+
+<div class="pip" id="pip" hidden><canvas id="pipCanvas"></canvas><span id="pipEpoch"></span></div>
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="lab.js"></script>
+</body>
+</html>
